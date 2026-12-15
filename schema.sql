@@ -46,3 +46,6 @@ create policy "photos read"   on storage.objects for select using (bucket_id = '
 create policy "photos insert" on storage.objects for insert to authenticated with check (bucket_id = 'photos');
 create policy "photos update" on storage.objects for update to authenticated using (bucket_id = 'photos');
 create policy "photos delete" on storage.objects for delete to authenticated using (bucket_id = 'photos');
+
+-- 4) API가 새 테이블을 바로 인식하도록 새로고침
+notify pgrst, 'reload schema';
