@@ -8,6 +8,6 @@ window.CONFIG = {
   SUPABASE_URL: "https://pbidentfjkvyppskqwve.supabase.co",        // 예: https://abcdefgh.supabase.co
   SUPABASE_ANON_KEY: "sb_publishable_r5qaStYD7uUnEQjPqYXoLw_rsCKCrnP",   // anon / public 키 (공개되어도 되는 키)
 
-  SITE_TITLE: "현대건축 답사 아카이브",
+  SITE_TITLE: "한국 현대 건축 아카이브",
   SITE_SUBTITLE: "한국작가와 외국작가의 국내 현대건축, 직접 걸어 본 기록"
 };

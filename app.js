@@ -1,4 +1,4 @@
-/* 현대건축 답사 아카이브 — 카카오맵 + Supabase */
+/* 한국 현대 건축 아카이브 — 카카오맵 + Supabase */
 (() => {
 'use strict';
 const CFG = window.CONFIG || {};
