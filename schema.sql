@@ -33,6 +33,11 @@ create policy "buildings insert" on public.buildings for insert to authenticated
 create policy "buildings update" on public.buildings for update to authenticated using (true) with check (true);
 create policy "buildings delete" on public.buildings for delete to authenticated using (true);
 
+-- 2-1) 사이트(API)에서 테이블에 접근할 권한
+grant usage on schema public to anon, authenticated;
+grant select on public.buildings to anon, authenticated;
+grant insert, update, delete on public.buildings to authenticated;
+
 -- 3) 사진 저장소 (공개 버킷)
 insert into storage.buckets (id, name, public)
 values ('photos', 'photos', true)
