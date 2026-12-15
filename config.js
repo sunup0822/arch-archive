@@ -1,0 +1,13 @@
+// ── 여기만 채우면 됩니다 ─────────────────────────────
+// 비워 두면 '체험 모드'로 실행되어 이 브라우저에만 저장됩니다.
+window.CONFIG = {
+  // 카카오 개발자센터 > 내 애플리케이션 > 앱 키 > JavaScript 키
+  KAKAO_JS_KEY: "",
+
+  // Supabase > Project Settings > API (또는 Data API)
+  SUPABASE_URL: "",        // 예: https://abcdefgh.supabase.co
+  SUPABASE_ANON_KEY: "",   // anon / public 키 (공개되어도 되는 키)
+
+  SITE_TITLE: "현대건축 답사 아카이브",
+  SITE_SUBTITLE: "한국작가와 외국작가의 국내 현대건축, 직접 걸어 본 기록"
+};

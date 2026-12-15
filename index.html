@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>현대건축 답사 아카이브</title>
+<meta name="description" content="한국작가와 외국작가의 국내 현대건축 답사 기록. 지도와 목록으로 보고, 사진·건축 정보·감흥을 남기는 아카이브.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand">
+   <h1 id="siteTitle">현대건축 답사 아카이브</h1>
+   <p id="siteSub">한국작가와 외국작가의 국내 현대건축, 직접 걸어 본 기록</p>
+  </div>
+  <div class="stats" id="stats"></div>
+  <nav>
+   <a href="#map" id="n-map">지도</a>
+   <a href="#list" id="n-list">목록</a>
+   <span class="sp"></span>
+   <button class="ghost" id="loginBtn" type="button" hidden>관리자 로그인</button>
+   <button class="ghost" id="logoutBtn" type="button" hidden>로그아웃</button>
+   <button class="add" id="addBtn" type="button" hidden>+ 답사 기록하기</button>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <section id="v-browse">
+  <div class="wrap">
+   <div class="bar">
+    <input type="search" id="q" placeholder="건축명, 건축가, 주소, 태그로 검색" aria-label="검색">
+    <div class="seg" role="group" aria-label="작가 구분" id="seg">
+     <button type="button" data-o="" aria-pressed="true">전체</button>
+     <button type="button" data-o="kr" aria-pressed="false"><i class="dot k"></i>한국작가</button>
+     <button type="button" data-o="intl" aria-pressed="false"><i class="dot i"></i>외국작가</button>
+    </div>
+    <select id="fRegion" aria-label="지역"><option value="">전체 지역</option></select>
+    <select id="sort" aria-label="정렬">
+     <option value="new">최근 답사순</option>
+     <option value="name">이름순</option>
+     <option value="year">준공연도순</option>
+     <option value="rating">평점순</option>
+    </select>
+   </div>
+   <p class="msg" id="status" hidden></p>
+  </div>
+
+  <div id="v-map">
+   <div class="wrap grid">
+    <div class="mapbox" id="mainMap">
+     <div class="kmap" id="mainKmap"></div>
+     <div class="legend"><span><i class="dot k"></i>한국작가</span><span><i class="dot i"></i>외국작가</span></div>
+     <div class="pop" id="pop" hidden></div>
+    </div>
+    <div class="side" id="side"></div>
+   </div>
+  </div>
+
+  <div id="v-list" hidden>
+   <div class="wrap cards" id="cards"></div>
+  </div>
+ </section>
+
+ <section id="v-detail" hidden><div class="wrap" id="detail"></div></section>
+</main>
+
+<footer><div class="wrap">지도·장소 검색: 카카오맵 · 사진과 기록 저장: Supabase</div></footer>
+
+<div class="ov" id="formOv" hidden>
+ <form class="sheet" id="form" novalidate>
+  <h2 id="formTitle">답사 기록하기</h2>
+  <div class="fg">
+   <div class="w"><label for="f-name">건축명 *</label>
+    <div class="find"><input id="f-name" required placeholder="예: 공간 사옥"><button type="button" class="btn" id="findName">장소 찾기</button></div>
+    <div class="results" id="results"></div></div>
+   <div><label for="f-arch">건축가</label><input id="f-arch" placeholder="예: 김수근"></div>
+   <div><label>작가 구분</label>
+    <div class="seg" role="radiogroup" id="f-origin">
+     <button type="button" data-o="kr" aria-pressed="true"><i class="dot k"></i>한국작가</button>
+     <button type="button" data-o="intl" aria-pressed="false"><i class="dot i"></i>외국작가</button>
+    </div></div>
+   <div><label for="f-year">준공연도</label><input id="f-year" inputmode="numeric" placeholder="예: 1977"></div>
+   <div><label for="f-use">용도</label><input id="f-use" list="uses" placeholder="예: 문화시설"><datalist id="uses"><option>문화시설</option><option>미술관·박물관</option><option>종교시설</option><option>주거</option><option>업무시설</option><option>교육시설</option><option>상업시설</option><option>공공청사</option><option>기념공간</option><option>도서관</option></datalist></div>
+   <div class="w"><label for="f-addr">주소</label>
+    <div class="find"><input id="f-addr" placeholder="예: 서울 종로구 율곡로 83"><button type="button" class="btn" id="findAddr">주소로 위치 찾기</button></div></div>
+   <div class="w">
+    <label>위치 <small>장소 찾기 결과를 고르거나, 지도를 눌러 핀을 옮기세요</small></label>
+    <div class="mapbox pick" id="pickMap"><div class="kmap" id="pickKmap"></div></div>
+   </div>
+   <div><label for="f-coord">좌표 <small>위도, 경도</small></label><input id="f-coord" placeholder="37.5763, 126.9883"></div>
+   <div><label for="f-region">지역</label><select id="f-region"><option value="">선택</option></select></div>
+   <div><label for="f-visit">답사일</label><input id="f-visit" type="date"></div>
+   <div><label>평점</label><div class="rate" id="f-rate"></div></div>
+   <div class="w"><label for="f-photos">사진 <small>여러 장 선택 가능 · 첫 장이 대표 사진</small></label><input id="f-photos" type="file" accept="image/*" multiple><div class="ths" id="f-ths"></div><p class="note" id="photoNote" hidden></p></div>
+   <div class="w"><label for="f-info">건축 정보 <small>구조, 재료, 규모, 배치, 역사 등</small></label><textarea id="f-info" placeholder="예: 검은 벽돌과 노출 콘크리트, 담쟁이로 덮인 구관과 유리 신관의 대비…"></textarea></div>
+   <div class="w"><label for="f-feel">감흥</label><textarea id="f-feel" placeholder="그날의 빛, 동선, 재료의 감촉, 머무는 동안 든 생각"></textarea></div>
+   <div class="w"><label for="f-tags">태그 <small>쉼표로 구분</small></label><input id="f-tags" placeholder="벽돌, 노출콘크리트, 리노베이션"></div>
+  </div>
+  <p class="msg" id="formMsg" hidden></p>
+  <div class="foot"><button type="button" class="btn" id="cancel">취소</button><button type="submit" class="btn p" id="save">저장</button></div>
+ </form>
+</div>
+
+<div class="ov" id="loginOv" hidden>
+ <form class="sheet login" id="loginForm" novalidate>
+  <h2>관리자 로그인</h2>
+  <div class="fg">
+   <div><label for="l-email">이메일</label><input id="l-email" type="email" autocomplete="username" required></div>
+   <div><label for="l-pw">비밀번호</label><input id="l-pw" type="password" autocomplete="current-password" required></div>
+  </div>
+  <p class="msg" id="loginMsg" hidden></p>
+  <div class="foot"><button type="button" class="btn" id="loginCancel">취소</button><button type="submit" class="btn p">로그인</button></div>
+ </form>
+</div>
+
+<div class="ov" id="confOv" hidden><div class="sheet confirm"><h2>기록을 삭제할까요?</h2><p id="confText"></p><div class="foot"><button class="btn" type="button" id="confNo">취소</button><button class="btn p" type="button" id="confYes">삭제</button></div></div></div>
+<div class="toast" id="toast" hidden><span id="toastText"></span><button type="button" id="undo">되돌리기</button></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
