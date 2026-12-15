@@ -220,13 +220,28 @@ function filtered() {
     new: (a, b) => String(b.visited || b.created_at || '').localeCompare(String(a.visited || a.created_at || '')),
     name: (a, b) => String(a.name).localeCompare(String(b.name), 'ko'),
     year: (a, b) => (parseInt(a.year) || 9999) - (parseInt(b.year) || 9999),
-    rating: (a, b) => b.rating - a.rating
+    rating: (a, b) => b.rating - a.rating,
+    dist: (a, b) => (cityKm(a) ?? Infinity) - (cityKm(b) ?? Infinity)
   };
   return l.sort(by[s]);
 }
 const thumb = b => safeUrl(b.photos[0]?.url) ? `<img src="${esc(b.photos[0].url)}" alt="" loading="lazy">`
   : `<div class="ph ${b.origin === 'intl' ? 'i' : 'k'}">${esc((b.name || '?').trim()[0])}</div>`;
-const sub = b => [b.architect, b.year, b.region].filter(Boolean).join(' · ');
+/* 서울시청(37.5663, 126.9779)에서의 직선거리(km). 좌표가 없으면 null */
+const CITY_HALL = [37.5663, 126.9779];
+function cityKm(b) {
+  if (!hasCoord(b)) return null;
+  const R = 6371, rad = d => d * Math.PI / 180;
+  const dLat = rad(b.lat - CITY_HALL[0]), dLng = rad(b.lng - CITY_HALL[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(CITY_HALL[0])) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const kmText = k => k < 10 ? k.toFixed(1) + 'km' : Math.round(k) + 'km';
+const sub = b => {
+  const parts = [b.architect, b.year, b.region];
+  if ($('#sort').value === 'dist') { const k = cityKm(b); parts.push(k == null ? '거리 정보 없음' : '시청에서 ' + kmText(k)); }
+  return parts.filter(Boolean).join(' · ');
+};
 const chipO = b => `<span class="chip"><i class="dot ${b.origin === 'intl' ? 'i' : 'k'}"></i>${b.origin === 'intl' ? '외국작가' : '한국작가'}</span>`;
 
 function showPop() {
