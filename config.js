@@ -2,7 +2,7 @@
 // 비워 두면 '체험 모드'로 실행되어 이 브라우저에만 저장됩니다.
 window.CONFIG = {
   // 카카오 개발자센터 > 내 애플리케이션 > 앱 키 > JavaScript 키
-  KAKAO_JS_KEY: "",
+  KAKAO_JS_KEY: "4119818df268d01589861fde748ff345",
 
   // Supabase > Project Settings > API (또는 Data API)
   SUPABASE_URL: "",        // 예: https://abcdefgh.supabase.co
