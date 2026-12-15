@@ -5,7 +5,7 @@ window.CONFIG = {
   KAKAO_JS_KEY: "4119818df268d01589861fde748ff345",
 
   // Supabase > Project Settings > API (또는 Data API)
-  SUPABASE_URL: "",        // 예: https://abcdefgh.supabase.co
+  SUPABASE_URL: "https://pbidentfjkvyppskqwve.supabase.co",        // 예: https://abcdefgh.supabase.co
   SUPABASE_ANON_KEY: "",   // anon / public 키 (공개되어도 되는 키)
 
   SITE_TITLE: "현대건축 답사 아카이브",
