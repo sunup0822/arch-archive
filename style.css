@@ -134,9 +134,14 @@ label small{font-weight:400;color:var(--mute)}
 .pick{height:340px;min-height:0;border:1px solid var(--line)}
 .pick svg{cursor:crosshair}
 .ths{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.ths div{position:relative;width:96px;height:72px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.ths>div{width:132px}
+.ths figure{position:relative;margin:0;height:96px;border-radius:8px;overflow:hidden;background:var(--soft)}
 .ths img{width:100%;height:100%;object-fit:cover}
-.ths button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:15px;line-height:1}
+.ths .rm{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:15px;line-height:1}
+.ths .rep{position:absolute;left:4px;bottom:4px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px}
+.ths .mv{display:flex;gap:4px;margin-top:4px}
+.ths .mv button{flex:1;min-height:32px;border:1px solid var(--line);background:var(--card);border-radius:6px;font-size:13px;padding:0}
+.ths .mv button:disabled{opacity:.35;cursor:default}
 .ths .up{display:grid;place-items:center;font-size:12px;color:var(--mute)}
 .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
 .rate{display:flex;gap:4px}

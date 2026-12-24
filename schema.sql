@@ -5,6 +5,7 @@ create table if not exists public.buildings (
   id          uuid primary key default gen_random_uuid(),
   name        text not null,
   architect   text,
+  firm        text,                                  -- 건축사무소
   origin      text not null default 'kr' check (origin in ('kr','intl')),  -- kr=한국작가, intl=외국작가
   year        text,
   purpose     text,
@@ -53,4 +54,7 @@ create policy "photos update" on storage.objects for update to authenticated usi
 create policy "photos delete" on storage.objects for delete to authenticated using (bucket_id = 'photos');
 
 -- 4) API가 새 테이블을 바로 인식하도록 새로고침
+-- (이미 테이블을 만든 경우) 건축사무소 칸 추가
+alter table public.buildings add column if not exists firm text;
+
 notify pgrst, 'reload schema';

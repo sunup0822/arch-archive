@@ -215,7 +215,7 @@ $('#seg').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 function filtered() {
   const q = $('#q').value.trim().toLowerCase(), r = $('#fRegion').value, s = $('#sort').value;
   const l = items.filter(b => (!fOrigin || b.origin === fOrigin) && (!r || b.region === r) &&
-    (!q || [b.name, b.architect, b.address, b.purpose, b.tags.join(' '), b.info, b.feeling].join(' ').toLowerCase().includes(q)));
+    (!q || [b.name, b.architect, b.firm, b.address, b.purpose, b.tags.join(' '), b.info, b.feeling].join(' ').toLowerCase().includes(q)));
   const by = {
     new: (a, b) => String(b.visited || b.created_at || '').localeCompare(String(a.visited || a.created_at || '')),
     name: (a, b) => String(a.name).localeCompare(String(b.name), 'ko'),
@@ -238,7 +238,7 @@ function cityKm(b) {
 }
 const kmText = k => k < 10 ? k.toFixed(1) + 'km' : Math.round(k) + 'km';
 const sub = b => {
-  const parts = [b.architect, b.year, b.region];
+  const parts = [b.architect, b.firm, b.year, b.region];
   if ($('#sort').value === 'dist') { const k = cityKm(b); parts.push(k == null ? '거리 정보 없음' : '시청에서 ' + kmText(k)); }
   return parts.filter(Boolean).join(' · ');
 };
@@ -300,12 +300,12 @@ function renderDetail() {
   const links = hasCoord(b)
     ? `<a class="btn" href="https://map.kakao.com/link/map/${kq},${b.lat},${b.lng}" target="_blank" rel="noopener">카카오맵에서 보기</a><a class="btn" href="https://map.kakao.com/link/to/${kq},${b.lat},${b.lng}" target="_blank" rel="noopener">길찾기</a>`
     : b.address ? `<a class="btn" href="https://map.kakao.com/?q=${encodeURIComponent(b.address)}" target="_blank" rel="noopener">카카오맵에서 찾기</a>` : '';
-  const facts = [['건축가', esc(b.architect)], ['구분', `<i class="dot ${b.origin === 'intl' ? 'i' : 'k'}"></i>${b.origin === 'intl' ? '외국작가' : '한국작가'}`],
+  const facts = [['건축가', esc(b.architect)], ['건축사무소', esc(b.firm)], ['구분', `<i class="dot ${b.origin === 'intl' ? 'i' : 'k'}"></i>${b.origin === 'intl' ? '외국작가' : '한국작가'}`],
     ['준공', esc(b.year)], ['용도', esc(b.purpose)], ['지역', esc(b.region)], ['주소', esc(b.address)],
     ['답사일', esc(b.visited)], ['평점', b.rating ? `<span class="stars">${'★'.repeat(b.rating)}${'☆'.repeat(5 - b.rating)}</span>` : ''],
     ['태그', esc(b.tags.join(', '))]].filter(f => f[1]);
   d.innerHTML = `<button class="btn back" type="button" id="back">← 돌아가기</button>
-  <div class="dh"><div><h2>${esc(b.name)}</h2><p>${esc([b.architect, b.year].filter(Boolean).join(', '))}</p></div>
+  <div class="dh"><div><h2>${esc(b.name)}</h2><p>${esc([b.architect, b.firm, b.year].filter(Boolean).join(', '))}</p></div>
   <div class="acts">${canWrite() ? '<button class="btn" type="button" id="edit">수정</button><button class="btn d" type="button" id="del">삭제</button>' : ''}</div></div>
   <div class="dgrid"><div>
    <div class="gal"><div class="strip" id="strip">${ph.length ? ph.map((p, i) => `<figure><img src="${esc(p.url)}" alt="${esc(b.name)} 사진 ${i + 1}"></figure>`).join('') : `<figure>${thumb(b)}</figure>`}</div>
@@ -394,9 +394,19 @@ $('#f-rate').innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-r=
 $('#f-rate').onclick = e => { const b = e.target.closest('button'); if (!b) return; rate = +b.dataset.r === rate ? 0 : +b.dataset.r; paintRate(); };
 const paintRate = () => $('#f-rate').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.r <= rate));
 function paintThumbs() {
-  $('#f-ths').innerHTML = photos.map((p, i) => `<div>${p.url ? `<img src="${esc(safeUrl(p.url))}" alt="">` : '<span class="up">올리는 중…</span>'}<button type="button" data-rm="${i}" aria-label="사진 빼기">×</button></div>`).join('');
+  const n = photos.length;
+  $('#f-ths').innerHTML = photos.map((p, i) => `<div><figure>${p.url ? `<img src="${esc(safeUrl(p.url))}" alt="">` : '<span class="up">올리는 중…</span>'}${i === 0 ? '<span class="rep">대표</span>' : ''}<button type="button" class="rm" data-rm="${i}" aria-label="${i + 1}번 사진 빼기">×</button></figure>
+   <div class="mv"><button type="button" data-mv="${i},-1" aria-label="${i + 1}번 사진 앞으로"${i ? '' : ' disabled'}>←</button>${i ? `<button type="button" data-mv="${i},top" aria-label="${i + 1}번 사진을 대표로">대표로</button>` : ''}<button type="button" data-mv="${i},1" aria-label="${i + 1}번 사진 뒤로"${i < n - 1 ? '' : ' disabled'}>→</button></div></div>`).join('');
 }
-$('#f-ths').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { photos.splice(+b.dataset.rm, 1); paintThumbs(); } };
+$('#f-ths').onclick = e => {
+  const rm = e.target.closest('[data-rm]'), mv = e.target.closest('[data-mv]');
+  if (rm) { photos.splice(+rm.dataset.rm, 1); paintThumbs(); }
+  if (mv) {
+    const [i, d] = mv.dataset.mv.split(','), from = +i, to = d === 'top' ? 0 : from + +d;
+    if (to < 0 || to >= photos.length) return;
+    photos.splice(to, 0, photos.splice(from, 1)[0]); paintThumbs();
+  }
+};
 const note = t => { $('#photoNote').textContent = t; $('#photoNote').hidden = !t; };
 async function shrink(file, max) {
   try {
@@ -418,7 +428,7 @@ $('#f-photos').onchange = async e => {
 function openForm(b) {
   editing = b || null; formId = b?.id || uuid(); newUploads = [];
   $('#formTitle').textContent = b ? '기록 수정' : '답사 기록하기';
-  $('#f-name').value = b?.name || ''; $('#f-arch').value = b?.architect || ''; $('#f-year').value = b?.year || '';
+  $('#f-name').value = b?.name || ''; $('#f-arch').value = b?.architect || ''; $('#f-firm').value = b?.firm || ''; $('#f-year').value = b?.year || '';
   $('#f-use').value = b?.purpose || ''; $('#f-addr').value = b?.address || ''; $('#f-region').value = b?.region || '';
   $('#f-info').value = b?.info || ''; $('#f-feel').value = b?.feeling || ''; $('#f-tags').value = (b?.tags || []).join(', ');
   $('#f-visit').value = b ? (b.visited || '') : today();
@@ -455,7 +465,9 @@ $('#form').onsubmit = async e => {
   if (uploading) { fmsg('사진을 올리는 중입니다. 잠시 후 다시 저장해 주세요.'); return; }
   const now = new Date().toISOString();
   const rec = {
-    id: formId, name, architect: $('#f-arch').value.trim(), origin: fo, year: $('#f-year').value.trim(),
+    id: formId, name, architect: $('#f-arch').value.trim(), origin: fo,
+    // 비어 있으면 보내지 않음: DB에 firm 칸을 추가하기 전에도 저장이 되도록
+    ...($('#f-firm').value.trim() || editing?.firm ? { firm: $('#f-firm').value.trim() } : {}), year: $('#f-year').value.trim(),
     purpose: $('#f-use').value.trim(), address: $('#f-addr').value.trim(), region: $('#f-region').value,
     lat: pick ? pick.lat : null, lng: pick ? pick.lng : null, visited: $('#f-visit').value || null, rating: rate,
     info: $('#f-info').value, feeling: $('#f-feel').value,
