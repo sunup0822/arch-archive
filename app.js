@@ -76,7 +76,6 @@ function authUI() {
   $('#loginBtn').hidden = !REMOTE || !!session;
   $('#logoutBtn').hidden = !REMOTE || !session;
   $('#addBtn').hidden = !canWrite();
-  checkImport();
   if (view === 'detail') { $('#detail').dataset.sig = ''; renderDetail(); }
 }
 if (REMOTE) {
@@ -94,44 +93,6 @@ $('#loginForm').onsubmit = async e => {
   const { error } = await sb.auth.signInWithPassword({ email: $('#l-email').value.trim(), password: $('#l-pw').value });
   if (error) { $('#loginMsg').textContent = '로그인 실패: ' + error.message; $('#loginMsg').hidden = false; return; }
   $('#l-pw').value = ''; $('#loginOv').hidden = true;
-};
-
-/* ───────── 이전 아카이브 가져오기 (migrate/data.json) ───────── */
-let migrate = null;
-async function checkImport() {
-  const btn = $('#importBtn');
-  if (!REMOTE || !session) { btn.hidden = true; return; }
-  if (migrate === null) {
-    try { const r = await fetch('migrate/data.json', { cache: 'no-store' }); migrate = r.ok ? await r.json() : []; }
-    catch { migrate = []; }
-  }
-  if (!loaded) { setTimeout(checkImport, 500); return; }
-  const have = new Set(items.map(b => b.id));
-  btn.hidden = !migrate.some(m => !have.has(m.id));
-}
-$('#importBtn').onclick = async () => {
-  const btn = $('#importBtn'); const have = new Set(items.map(b => b.id));
-  const todo = (migrate || []).filter(m => !have.has(m.id));
-  if (!todo.length) { btn.hidden = true; return; }
-  if (!confirm(`이전 아카이브의 기록 ${todo.length}건을 사진과 함께 가져올까요?`)) return;
-  btn.disabled = true;
-  try {
-    for (const m of todo) {
-      const photos = [];
-      for (let i = 0; i < m.photos.length; i++) {
-        btn.textContent = `가져오는 중… ${m.name} (${i + 1}/${m.photos.length})`;
-        const r = await fetch('migrate/photos/' + m.photos[i]);
-        if (!r.ok) throw new Error('사진을 찾지 못했습니다: ' + m.photos[i]);
-        photos.push(await store.upload(await r.blob(), m.id));
-      }
-      await store.save({ ...m, photos });
-    }
-    status(''); alert(`${todo.length}건을 가져왔습니다.`);
-  } catch (e) {
-    alert('가져오기 실패: ' + (e.message || e) + '\n다시 누르면 남은 기록부터 이어서 가져옵니다.');
-  }
-  btn.disabled = false; btn.textContent = '기존 기록 가져오기';
-  await reload(); checkImport();
 };
 
 /* ───────── 카카오맵 ───────── */
