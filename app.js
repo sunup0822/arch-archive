@@ -29,7 +29,13 @@ const store = REMOTE ? {
     if (error) throw error; return data;
   },
   async save(rec) {
-    const { error } = await sb.from('buildings').upsert(rec);
+    let { error } = await sb.from('buildings').upsert(rec);
+    // DB에 firm 칸이 아직 없으면 건축사무소만 빼고 저장해서 나머지 내용은 지킨다
+    if (error && /'firm' column/.test(error.message) && 'firm' in rec) {
+      const { firm, ...rest } = rec;
+      ({ error } = await sb.from('buildings').upsert(rest));
+      if (!error) alert('저장했습니다. 다만 건축사무소는 저장되지 않았습니다.\nSupabase에 firm 칸이 아직 없습니다. 안내드린 SQL을 실행해 주세요.');
+    }
     if (error) throw error;
   },
   async del(id) {
